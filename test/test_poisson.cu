@@ -34,16 +34,19 @@ void convergence_test(const int num_grids, SolverOptions opts) {
                 float elapsed = 0;
                 cudaEventElapsedTime(&elapsed, start, stop);
 
-                rate = log2(err1 / out.error);
+                if (i > 0) rate = log2(err1 / out.error);
+                else rate = 0.0;
+                
                 int n = (1 << l) + 1;
-                printf("%4d x %-4d \t %-7d \t %-5.5f \t %-5.5g \t %-5.5g \t %-5.5f \n", 
-                       n, n,
+                printf("%3d^3   \t %-7d \t %-5.5f \t %-5.5g \t %-5.5g \t %-5.5f \n", 
+                       n,
                        out.iterations, elapsed, out.residual, out.error, rate);
                 err1 = out.error;
                 l++;
                 h /= 2;
         }
 }
+
 
 
 int main(int argc, char **argv) {
@@ -109,7 +112,7 @@ int main(int argc, char **argv) {
                 using MG=Multigrid<Smoother, Problem, Number>;
                 opts.verbose = 0;
                 
-                int num_refinements = 12;
+                int num_refinements = 6;
                 convergence_test<MG, Problem>(num_refinements, opts);
         }
         {
@@ -118,7 +121,8 @@ int main(int argc, char **argv) {
                 using CUDAMG = CUDAMultigrid<CUDASmoother, CUDAProblem, Number>;
                 
                 opts.verbose = 0;
-                int num_refinements = 12;
+                int num_refinements = 6;
                 convergence_test<CUDAMG, CUDAProblem>(num_refinements, opts);
         }
 }
+
