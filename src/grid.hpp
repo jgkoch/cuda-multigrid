@@ -184,4 +184,17 @@ static size_t multigrid_size(const int l) {
         return size;
 }
 
+template <typename T>
+void grid_restrict_coefficients(T *ac, const int nxc, const int nyc, const int nzc,
+                                const T *af, const int nxf, const int nyf, const int nzf) {
+        assert(nxf == 2 * (nxc - 1) + 1);
+        for (int k = 0; k < nzc; ++k) {
+                for (int i = 0; i < nyc; ++i) {
+                        for (int j = 0; j < nxc; ++j) {
+                                ac[j + nxc * (i + nyc * k)] = af[2 * j + nxf * (2 * i + nyf * 2 * k)];
+                        }
+                }
+        }
+}
+
 
